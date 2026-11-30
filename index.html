@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="On sort ?">
 <script>try{var m=localStorage.getItem("onsort-mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<script>(function(){function f(){var g=0;try{var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(sa){var po=matchMedia('(orientation: portrait)').matches,H=po?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);g=Math.round(H-window.innerHeight);if(g<0||g>120)g=0}}catch(e){}document.documentElement.style.setProperty('--gap',g+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)});addEventListener('pageshow',f)})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -201,8 +202,20 @@ details.grp summary::-webkit-details-marker{display:none}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-height:520px) and (orientation:landscape){.card{flex-direction:row;transform:scale(calc(1 - var(--d)*.03))}.poster{flex:1.4}.stub{width:44%;grid-template-columns:1fr;gap:8px;border-top:0;border-left:2px dashed var(--sep);align-content:center;justify-items:start}.stub::before{left:-12px;top:-11px}.stub::after{left:-12px;right:auto;top:auto;bottom:-11px}.si{border-left:0;padding-left:0}.sd{justify-items:start;text-align:left;grid-auto-flow:column;align-items:baseline;gap:6px}.sd b{font-size:30px!important}}
-@media (max-height:520px){.hdr{padding-top:calc(env(safe-area-inset-top) + 4px)}.hdr h1{font-size:24px}.dbar{padding-bottom:4px}.acts{padding:6px 0 0;gap:12px}.rb{width:46px!important;height:46px!important}.rb.yes{box-shadow:none}.rb .ic{width:22px;height:22px}.stub{padding:8px 14px}.sd b{font-size:32px}.ptitle small{display:none}.ptitle{font-size:30px}.poster{min-height:0}.card @media (max-width:340px){.stub{gap:12px;padding:12px 14px}.sd{min-width:54px}.sd b{font-size:36px}.si .meta{font-size:13.5px}.acts{gap:12px}}
+@media (max-height:520px){.hdr{padding-top:calc(env(safe-area-inset-top) + 4px)}.hdr h1{font-size:24px}.dbar{padding-bottom:4px}.acts{padding:6px 0 0;gap:12px}.rb{width:46px!important;height:46px!important}.rb.yes{box-shadow:none}.rb .ic{width:22px;height:22px}.stub{padding:8px 14px}.sd b{font-size:32px}.ptitle small{display:none}.ptitle{font-size:30px}.poster{min-height:0}}
+@media (max-width:340px){.stub{gap:12px;padding:12px 14px}.sd{min-width:54px}.sd b{font-size:36px}.si .meta{font-size:13.5px}.acts{gap:12px}}
 @media (max-height:640px){.ptitle small{display:none}.ptitle{font-size:clamp(30px,9vw,40px)}.sd b{font-size:38px}.rb{width:54px;height:54px}.rb.yes{width:60px;height:60px}.hdr h1{font-size:28px}}
+/* iOS web app: quand la fenêtre est plus courte que l'écran, on étend jusqu'en bas */
+:root{--gap:0px}
+html,body{height:calc(100% + var(--gap))}
+#app{height:calc(100dvh + var(--gap))}
+.tabbar{bottom:calc(-1 * var(--gap))}
+.sheet,.match,.auth{bottom:calc(-1 * var(--gap))}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 84px - var(--gap))}
+#v-discover.done .acts{display:none}
+#v-discover.done .empty{border:0;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.empty .ebtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.empty .ebtns .chip.pri{background:var(--pink);color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -374,8 +387,9 @@ function renderDeck(force){
   const can=st.canWrite&&list.length>0;
   ['#bNo','#bYes','#bInfo'].forEach(s=>$(s).disabled=!can);
   $('#bUndo').disabled=!st.history.length;
-  if(!st.loaded){deck.innerHTML=`<div class="empty"><b>${st.nodb?'Connexion impossible':'Un instant…'}</b><span>${st.nodb?'Le site n’arrive pas à joindre la base de données. Vérifie ta connexion puis recharge la page.':(st.slow?'Les données mettent du temps à arriver.':'On prépare vos sorties.')}</span></div>`;return}
-  if(!list.length){deck.innerHTML=`<div class="empty"><b>${st.acts.length?'Vous avez tout vu':'Aucune sortie pour l’instant'}</b><span>${st.newOnly?'Plus de nouveautés cette semaine.':'Le prochain récap arrive lundi matin avec de nouvelles idées.'}</span><button class="chip" data-act="tab" data-tab="all" style="justify-self:center">Voir toutes les sorties</button></div>`;return}
+  if(!st.loaded){$('#v-discover').classList.remove('done');deck.innerHTML=`<div class="empty"><b>${st.nodb?'Connexion impossible':'Un instant…'}</b><span>${st.nodb?'Le site n’arrive pas à joindre la base de données. Vérifie ta connexion puis recharge la page.':(st.slow?'Les données mettent du temps à arriver.':'On prépare vos sorties.')}</span></div>`;return}
+  if(!list.length){deck.innerHTML=`<div class="empty"><b>${st.acts.length?'Vous avez tout vu':'Aucune sortie pour l’instant'}</b><span>${st.newOnly?'Plus de nouveautés cette semaine.':'Le prochain récap arrive lundi matin avec de nouvelles idées.'}</span><div class="ebtns"><button class="chip" data-act="tab" data-tab="all">Voir toutes les sorties</button>${st.canWrite?'<button class="chip pri" data-act="addsg">Proposer une sortie</button>':''}</div></div>`;$('#v-discover').classList.add('done');return}
+  $('#v-discover').classList.remove('done');
   const s=list.slice(0,3);
   deck.innerHTML=s.map((a,i)=>cardHTML(a,i===0,i)).reverse().join('');
 }
@@ -525,6 +539,7 @@ document.addEventListener('click',e=>{
   if(act==='open')openDetail(id);
   else if(act==='close')closeSheet();
   else if(act==='tab'){setTab(b.dataset.tab)}
+  else if(act==='addsg'){if(st.loaded)openAdd()}
   else if(act==='cat'){st.allCat=b.dataset.k;renderAll()}
   else if(act==='swipenew'){st.newOnly=true;setTab('discover')}
   else if(act==='vote'){const v=+b.dataset.v;vote(id,mine[id]===v?0:v);openDetail(id)}
