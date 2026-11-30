@@ -94,3 +94,19 @@ insert into public.members (email, name) values ('mymath95270@gmail.com', 'Mathi
 on conflict (email) do update set name = excluded.name;
 -- Pour Laura (remplace l'adresse) :
 -- insert into public.members (email, name) values ('adresse-de-laura@exemple.fr', 'Laura') on conflict (email) do update set name = excluded.name;
+
+-- Suggestions proposées par le duo (depuis un lien ou à la main)
+create table if not exists public.suggestions (
+  id uuid primary key default gen_random_uuid(),
+  by text not null,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.suggestions enable row level security;
+drop policy if exists "suggestions membres lecture" on public.suggestions;
+create policy "suggestions membres lecture" on public.suggestions for select using (public.is_member());
+drop policy if exists "suggestions ajout" on public.suggestions;
+create policy "suggestions ajout" on public.suggestions for insert with check (public.is_member() and lower(by) = public.me());
+drop policy if exists "suggestions suppression" on public.suggestions;
+create policy "suggestions suppression" on public.suggestions for delete using (public.is_member() and lower(by) = public.me());
+do $$ begin alter publication supabase_realtime add table public.suggestions; exception when others then null; end $$;

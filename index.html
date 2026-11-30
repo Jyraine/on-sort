@@ -66,6 +66,16 @@ main{flex:1;position:relative;overflow:hidden}
 .ptitle small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 15px/1.35 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:0;margin-top:8px;opacity:.92;text-wrap:pretty}
 .near{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 11px 6px 9px;border-radius:14px;background:#fff;color:#000}
 .near .ic{width:15px;height:15px;stroke-width:2.2}
+.near.by{background:var(--pink);color:#fff}.near~.near{top:56px}
+.sform .field{flex-wrap:wrap}.sform .field>span{flex:none;min-width:84px;color:var(--sub);font-size:15px}
+.sform .field input,.sform .field select,.sform .field textarea{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:8px;padding:8px 10px;min-height:38px}
+.sform .field textarea{min-height:84px;resize:vertical;width:100%}
+.sform .field.col{flex-direction:column;align-items:stretch}
+.lnk{display:flex;gap:8px;padding:10px 12px}.lnk input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:10px 12px;min-height:44px}
+.lnk button{flex:none;border-radius:10px;padding:0 14px;min-height:44px;font-weight:600;background:var(--fill);color:var(--blue)}
+.lnk button.go{background:var(--blue);color:#fff}
+.sprev{border-radius:14px;overflow:hidden;margin:0 0 14px;aspect-ratio:4/3;background:var(--fill)}.sprev img{width:100%;height:100%;object-fit:cover;display:block}
+.hint{font-size:13.5px;color:var(--sub);margin:-6px 6px 14px}
 .stub{position:relative;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px 18px 16px;background:var(--paper);border-top:2px dashed var(--sep)}
 .stub::before,.stub::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .stub::before{left:-11px}.stub::after{right:-11px}
@@ -201,6 +211,7 @@ details.grp summary::-webkit-details-marker{display:none}
 <div id="app">
   <header class="hdr">
     <div class="tt"><h1 id="ttl">Découvrir</h1></div><span id="hduo" class="hduo"></span>
+    <button class="round" id="add" aria-label="Proposer une sortie"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="round" id="gear" aria-label="Réglages"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <main>
@@ -301,10 +312,10 @@ autre(r,u){const h=Math.floor(r()*360);let s='';for(let i=0;i<14;i++)s+=`<circle
 };
 const okAsset=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{4,200}$/.test(v);
 function pvImg(a){const pv=st.previews[a.id];if(!pv||!okUrl(pv.img)||!okUrl(a.page)||pv.page!==a.page)return '';if((st.imgCount[pv.img]||0)>1)return '';return pv.img}
-function media(a){const pv=pvImg(a);const im=pv?`<img class="ph" src="${esc(pv)}" width="400" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';const c=cat(a);return im+`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[c](rng(hsh(a.id)),'s'+(U++))}</svg>`}
+function media(a){const pv=(a.sg&&okUrl(a.img))||pvImg(a);const im=pv?`<img class="ph" src="${esc(pv)}" width="400" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';const c=cat(a);return im+`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[c](rng(hsh(a.id)),'s'+(U++))}</svg>`}
 
 const cat=a=>CATS[a.cat]?a.cat:'autre';
-const st={acts:[],swipes:{},plans:{},recap:null,prefs:null,me:null,names:{},previews:{},imgCount:{},db:null,canWrite:true,loaded:false,tab:'discover',allCat:'all',q:'',newOnly:false,history:[]};
+const st={acts:[],base:[],sugg:[],swipes:{},plans:{},recap:null,prefs:null,me:null,names:{},previews:{},imgCount:{},db:null,canWrite:true,loaded:false,tab:'discover',allCat:'all',q:'',newOnly:false,history:[]};
 let mine={},saving=false,dirty=false,drag=null,flying=false,deckIds='';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -346,7 +357,7 @@ function deckList(){
   return st.acts.filter(a=>live(a)&&!(a.id in mine)&&(c.includes(cat(a))||cat(a)==='autre')&&(!st.newOnly||isNew(a)))
    .sort((a,b)=>(isNew(b)-isNew(a))||String(a.end||a.start).localeCompare(String(b.end||b.start)));
 }
-function poster(a,withDesc){const c=cat(a);return `<div class="poster" style="--c:${CATS[c][1]}">${media(a)}${near(a)?`<span class="near">${I.pin}Près de chez vous</span>`:''}<h2 class="ptitle"><span>${esc(a.t)}</span>${withDesc&&a.desc?`<small>${esc(a.desc)}</small>`:''}</h2></div>`}
+function poster(a,withDesc){const c=cat(a);return `<div class="poster" style="--c:${CATS[c][1]}">${media(a)}${a.sg?`<span class="near by">${I.heart}Proposé par ${esc(a.by===st.me?'toi':(nm(a.by)||'ton duo'))}</span>`:''}${near(a)?`<span class="near">${I.pin}Près de chez vous</span>`:''}<h2 class="ptitle"><span>${esc(a.t)}</span>${withDesc&&a.desc?`<small>${esc(a.desc)}</small>`:''}</h2></div>`}
 function stubHTML(a){const k=keyDate(a);const dd=!k?'':k.txt?`<div class="sd txt"><b>${esc(k.txt)}</b><small>dès maintenant</small></div>`:`<div class="sd"><small>${esc(k.k)}</small><b>${P(k.d).getDate()}</b><span>${esc(fMon.format(P(k.d)))}</span></div>`;
   const meta=[a.time&&a.start===(a.end||a.start)?a.time.replace(':','h'):'',a.price].filter(Boolean);
   return `<div class="stub">${dd}<div class="si"><b>${esc(a.venue||a.city||'Lieu à préciser')}</b>${a.venue&&a.city?`<span>${esc(a.city)}</span>`:''}${meta.length?`<span class="meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}</div></div>`}
@@ -477,9 +488,10 @@ function openDetail(id){
     <div class="irow">${I.pin}<span>${a.venue?`<a href="${esc(map)}" target="_blank" rel="noopener">${esc(where(a))}</a>`:esc(where(a))}</span></div>
     <div class="irow">${I.cal}<span>${esc(when(a))}${a.schedule?'<br><small style="color:var(--sub)">'+esc(a.schedule)+'</small>':''}</span></div>
     ${a.price?`<div class="irow">${I.tag}<span>${esc(a.price)}</span></div>`:''}
-    ${url?`<div class="irow">${I.ext}<a href="${esc(url)}" target="_blank" rel="noopener">Infos et réservation</a></div>`:''}
+    ${url?`<div class="irow">${I.ext}<a href="${esc(url)}" target="_blank" rel="noopener">${/instagram\.com|tiktok\.com/.test(url)?'Voir la publication':'Infos et réservation'}</a></div>`:''}${a.hours&&a.start?`<div class="irow">${I.cal}<span>${esc(a.hours)}</span></div>`:''}
    </div>
    ${st.canWrite?`<div class="vote2"><button class="vbtn n${v===-1?' on':''}" data-act="vote" data-v="-1" data-id="${esc(id)}">${I.x} Bof</button><button class="vbtn y${v===1?' on':''}" data-act="vote" data-v="1" data-id="${esc(id)}">${I.heart} J’y vais</button></div>`:''}
+   ${a.sg&&a.by===st.me?`<div class="grp"><button class="tog" data-act="sgdel" data-id="${esc(id)}" style="color:#FF3B30;font-weight:600">Supprimer ma suggestion</button></div>`:''}
    <h3 class="gh">Ajouter à l’agenda</h3>
    <details class="grp cal"${quick?'':' open'}><summary>Changer la date ou l’heure${I.chev}</summary><label class="field"><span>Date</span><input type="date" id="cDate" value="${esc(d)}" ${a.cat!=='cinema'?`min="${esc(a.start||'')}" max="${esc(a.end||a.start||'')}"`:''}></label><label class="field"><span>Heure</span><input type="time" id="cTime" value="${esc(tm)}"></label><label class="field"><span>Durée (heures)</span><input type="number" id="cDur" min="0.5" max="12" step="0.5" value="${a.cat==='salon'||a.cat==='expo'?2:2.5}" style="width:84px"></label></details>
    <button class="btn pri" data-act="ics" data-id="${esc(id)}">${I.plus} <span data-cal-label>Ajouter</span></button>
@@ -524,12 +536,72 @@ document.addEventListener('click',e=>{
   else if(act==='mode'){setMode(b.dataset.m);document.querySelectorAll('[data-act=mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===b.dataset.m)))}
   else if(act==='matchcal'){$('#match').hidden=true;openDetail(id)}
   else if(act==='matchclose'){$('#match').hidden=true}
+  else if(act==='sgdel'){const a=byId(id);if(!a?.sg||!st.canWrite)return;if(!confirmDel(b))return;st.db.from('suggestions').delete().eq('id',a.sid).then(({error})=>{if(error)return toast('Pas supprimé');st.sugg=st.sugg.filter(x=>x.id!==id);merge();closeSheet();render(true);toast('Suggestion supprimée')})}
+  else if(act==='paste'){navigator.clipboard?.readText?.().then(t=>{const u=(t.match(/https?:\/\/\S+/)||[])[0];if(!u)return toast('Aucun lien dans le presse-papiers');$('#sUrl').value=u;grab()}).catch(()=>toast('Colle le lien dans le champ'))}
+  else if(act==='grab'){grab()}
+  else if(act==='sgsave'){saveSugg()}
 });
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 const fromHash=()=>{const h=location.hash.slice(1);const t=Object.keys(HASH).find(k=>HASH[k]===h);if(t&&t!==st.tab)setTab(t,true)};addEventListener('hashchange',fromHash);
 document.addEventListener('error',e=>{if(e.target.matches?.('img.ph'))e.target.remove()},true);
 $('#q').addEventListener('input',e=>{st.q=e.target.value;renderAll()});
 function showMatch(id){const a=byId(id);if(!a)return;const us=[st.me,others().find(u=>votes()[u]?.[id]===1)].filter(Boolean);const w=when(a);$('#match').style.setProperty('--c',CATS[cat(a)][1]);$('#match').innerHTML=`<div class="tks" aria-hidden="true">${us.map((u,i)=>`<div class="tk ${i?'r':'l'}"><span class="av" style="${i?'background:var(--blue)':''}">${esc(ini(u))}</span><b>${esc(a.t)}</b><small>${esc(nm(u)||'')}</small></div>`).join('')}<span class="punch">${I.heart}</span></div><div><h2>C’est un match !</h2><p>${esc(partner())} a aussi envie de « ${esc(a.t)} ».</p><button class="btn pri" data-act="matchcal" data-id="${esc(id)}">Choisir une date</button><button class="btn sec" data-act="matchclose">Continuer à swiper</button></div>`;$('#match').hidden=false;setTimeout(()=>$('#match .btn.pri')?.focus(),60)}
+
+/* ----- suggestions : proposer une sortie à son duo, depuis un lien ou à la main ----- */
+function confirmDel(b){if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent='Toucher encore pour confirmer';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Supprimer ma suggestion'}},3500);return false}
+async function apercu(url){if(!st.db?.functions)return undefined;try{const{data,error}=await st.db.functions.invoke('apercu',{body:{url}});if(error||!data||data.error)return undefined;return data}catch(e){return undefined}}
+const MOIS={janv:1,janvier:1,fevr:2,fevrier:2,'févr':2,'février':2,mars:3,avr:4,avril:4,mai:5,juin:6,juil:7,juillet:7,aout:8,'août':8,sept:9,septembre:9,oct:10,octobre:10,nov:11,novembre:11,dec:12,decembre:12,'déc':12,'décembre':12};
+function ymd(d,m,y){const t=new Date();let Y=y?(+y<100?2000+ +y:+y):t.getFullYear();const s=()=>Y+'-'+pad(m)+'-'+pad(d);if(!y&&s()<iso(new Date(t.getTime()-30*864e5)))Y++;return(d>=1&&d<=31&&m>=1&&m<=12)?s():''}
+function findDates(txt){const T=' '+String(txt||'').toLowerCase()+' ';const M='(janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|oct(?:obre)?|nov(?:embre)?|d[ée]c(?:embre)?)\\.?';
+  let m=T.match(new RegExp('(?:du|from)\\s+(\\d{1,2})(?:er)?\\s*(?:'+M+')?\\s*(?:au|-|–|to)\\s*(\\d{1,2})(?:er)?\\s+'+M+'\\s*(\\d{4})?'));
+  if(m){const m2=MOIS[m[4].replace(/\./,'')]||MOIS[m[4].slice(0,4)]||MOIS[m[4].slice(0,3)],m1=m[2]?(MOIS[m[2].replace(/\./,'')]||MOIS[m[2].slice(0,4)]||MOIS[m[2].slice(0,3)]):m2;const e=ymd(+m[3],m2,m[5]),s=ymd(+m[1],m1,m[5]);if(s&&e)return{start:s<=e?s:s.replace(/^\d{4}/,y=>y-1),end:e}}
+  m=T.match(new RegExp('(\\d{1,2})(?:er)?\\s+'+M+'\\s*(\\d{4})?'));if(m){const mo=MOIS[m[2].replace(/\./,'')]||MOIS[m[2].slice(0,4)]||MOIS[m[2].slice(0,3)];const d=ymd(+m[1],mo,m[3]);if(d)return{start:d,end:d}}
+  m=T.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/);if(m){const d=ymd(+m[1],+m[2],m[3]);if(d)return{start:d,end:d}}
+  return{}}
+const GUESS=[['noel',/march[ée] de no[eë]l|christmas market|village de no[eë]l/],['cinema',/cin[ée]ma|film|allocine|avant-premi[eè]re/],['standup',/stand.?up|humour|humoriste|comedy|one.?(wo)?man/],['concert',/concert|orchestre|symphon|philharmon|op[ée]ra|r[ée]cital/],['theatre',/th[ée][âa]tre|pi[eè]ce|com[ée]die|billetreduc/],['expo',/expo(sition)?|mus[ée]e|galerie|r[ée]trospective/],['salon',/salon|foire|festival/],['cafe',/caf[ée]|coffee|brunch|p[âa]tisserie|boulangerie|salon de th[ée]|cookie|croissant|g[âa]teau|dessert/],['resto',/restaurant|resto|bistro|brasserie|d[îi]ner|d[ée]jeuner|menu|chef|cuisine|pizza|ramen|burger|sushi|tapas/],['couple',/patinoire|croisi[eè]re|spa|escape|atelier|balade|lumi[eè]res|illumination|rooftop|karaok/]];
+function guessCat(t,type){if(/Restaurant|FoodEstablishment/.test(type))return'resto';if(/Cafe|Bakery/.test(type))return'cafe';if(/Screening|Movie/.test(type))return'cinema';if(/Theater/.test(type))return'theatre';if(/Music/.test(type))return'concert';if(/Exhibition|Museum/.test(type))return'expo';if(/Comedy/.test(type))return'standup';const x=String(t||'').toLowerCase();for(const[k,re]of GUESS)if(re.test(x))return k;return'couple'}
+function cleanTitle(t,site){let x=String(t||'').trim();if(site)x=x.replace(new RegExp('\\s*[|–—-]\\s*'+site.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*$','i'),'');return x.replace(/\s*[|–—]\s*[^|–—]{2,40}$/,'').trim()}
+function fromInsta(d){const capOf=x=>(String(x||'').match(/:\s*[“"]([\s\S]+?)[”"]\s*\.?\s*$/)||String(x||'').match(/[“"]([\s\S]{8,})[”"]/)||[])[1]||'';const cap=capOf(d.desc)||capOf(d.title)||(/likes|comments|J’aime|commentaires/i.test(d.desc||'')?'':d.desc||'');const who=((d.title||'').match(/^(.+?)\s+(?:on|sur)\s+Instagram/i)||[])[1]||'';
+  const first=cap.split(/\n|(?<=[.!?])\s/).map(x=>x.replace(/[#@]\S+/g,'').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim()).find(x=>x.length>3)||'';
+  const loc=(cap.match(/(?:📍|lieu\s*:|adresse\s*:)\s*([^\n#]{3,80})/i)||[])[1]||'';
+  return{t:first.slice(0,80)||(who?'Repéré chez '+who:''),desc:cap.trim().slice(0,600),venue:loc.trim()}}
+function sform(v={}){const C=Object.keys(CATS).filter(k=>k!=='autre');const f=(id,l,x,type='text')=>`<label class="field"><span>${l}</span><input id="${id}" type="${type}" value="${esc(x||'')}"${type==='text'?' autocomplete="off"':''}></label>`;
+  return `${okUrl(v.img)?`<div class="sprev"><img src="${esc(v.img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>`:''}
+  <div class="grp sform">${f('sT','Titre',v.t)}
+   <label class="field"><span>Catégorie</span><select id="sC">${C.map(k=>`<option value="${k}"${(v.cat||'couple')===k?' selected':''}>${CATS[k][0]}</option>`).join('')}</select></label>
+   ${f('sV','Lieu',v.venue)}${f('sCity','Ville',v.city)}${f('sS','Du',v.start,'date')}${f('sE','Au',v.end,'date')}${f('sP','Prix',v.price)}
+   <label class="field col"><span>Description</span><textarea id="sD">${esc(v.desc||'')}</textarea></label></div>
+  <p class="hint">Sans date, l’idée reste dispo « quand vous voulez », comme un resto.</p>
+  <button class="btn pri" data-act="sgsave">${I.heart} Proposer à ${esc(partner())}</button>`}
+let sDraft={};
+function openAdd(){sDraft={};$('#panel').innerHTML=`<div class="grab"></div><div class="dcont" style="position:relative"><button class="close" data-act="close" aria-label="Fermer" style="background:var(--fill);color:var(--ink);top:0;right:16px">${I.x}</button>
+  <h3 class="gh" style="font-size:28px;margin-top:6px">Proposer une sortie</h3>
+  <p class="small">Colle un lien (site, billetterie, réel Instagram, TikTok…) : les infos se remplissent toutes seules. Tu peux aussi tout saisir à la main.</p>
+  <div class="grp lnk"><input id="sUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><button data-act="paste">Coller</button><button class="go" data-act="grab">Remplir</button></div>
+  <div id="sBody">${sform()}</div></div>`;$('#panel').setAttribute('aria-label','Proposer une sortie');openSheet();
+  $('#sUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grab()}})}
+async function grab(){const raw=$('#sUrl')?.value.trim();const u=(raw.match(/https?:\/\/\S+/)||[])[0];if(!u)return toast('Colle d’abord un lien');$('#sUrl').value=u;
+  const btn=document.querySelector('[data-act=grab]');btn.textContent='…';btn.disabled=true;
+  let d=await apercu(u);
+  if(!d){try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(u));const j=await r.json();if(j?.status==='success')d={title:j.data.title,desc:j.data.description,img:j.data.image?.url,site:j.data.publisher,url:j.data.url||u}}catch(e){}}
+  btn.textContent='Remplir';btn.disabled=false;
+  if(!d){sDraft={url:u};$('#sBody').innerHTML=sform(sDraft);return toast('Lien illisible : complète à la main')}
+  const insta=/instagram\.com|tiktok\.com|facebook\.com/.test(d.url||u);
+  let v={url:d.url||u,img:d.img,t:cleanTitle(d.title,d.site),desc:d.desc,venue:d.venue,city:d.city,price:d.price,start:d.start,end:d.end&&d.end!==d.start?d.end:d.start||''};
+  if(insta){const x=fromInsta(d);v.t=x.t||v.t;v.desc=x.desc||v.desc;v.venue=x.venue||v.venue}
+  if(!v.start){const fd=findDates((d.title||'')+' '+(d.desc||''));v.start=fd.start||'';v.end=fd.end||''}
+  if(!v.city){const c=((v.venue||'')+' '+(v.desc||'')).match(/\b(Paris\s?\d{1,2}(?:e|ème|er)?|Malakoff|Vanves|Montrouge|Issy[- ]les[- ]Moulineaux|Ch[âa]tillon|Clamart|Boulogne|Versailles|Saint-Denis|Vincennes|Nanterre)\b/i);if(c)v.city=c[1]}
+  v.cat=guessCat(v.t+' '+v.desc+' '+(d.site||'')+' '+(v.url||''),d.type||'');
+  sDraft=v;$('#sBody').innerHTML=sform(v);toast(insta?'Infos tirées de la publication : vérifie-les':'Infos récupérées : vérifie avant d’envoyer')}
+async function saveSugg(){if(!st.db||!st.canWrite)return toast('Lecture seule');const g=id=>($('#'+id)?.value||'').trim();const t=g('sT');if(!t){$('#sT').focus();return toast('Il faut au moins un titre')}
+  let s=g('sS'),e=g('sE');if(e&&!s)s=e;if(s&&e&&e<s)[s,e]=[e,s];
+  const data={t,cat:g('sC'),venue:g('sV'),city:g('sCity'),desc:g('sD'),price:g('sP'),url:okUrl(sDraft.url)||'',img:okUrl(sDraft.img)||''};
+  if(s){data.start=s;data.end=e||s}else data.hours='Quand vous voulez';
+  const b=document.querySelector('[data-act=sgsave]');b.disabled=true;
+  const{data:row,error}=await st.db.from('suggestions').insert({by:st.me,data}).select().single();b.disabled=false;
+  if(error)return toast('Pas enregistré, réessaie');
+  st.sugg=[sgAct(row),...st.sugg.filter(x=>x.sid!==row.id)];mine[sgAct(row).id]=1;merge();persist(sgAct(row).id);closeSheet();render(true);toast(partner()+' la verra dans ses cartes')}
+$('#add').onclick=()=>{if(!st.loaded)return;openAdd()};
 
 /* ----- réglages ----- */
 $('#gear').onclick=()=>{
@@ -558,8 +630,11 @@ async function togglePref(k){if(!st.canWrite||!st.db)return toast('Lecture seule
 /* ----- données (Supabase) ----- */
 const CFG=window.ONSORT_CONFIG||{};
 async function loadTable(t){const{data,error}=await st.db.from(t).select('*');if(error)throw error;return data||[]}
+function merge(){const cur=st.recap?.week||'';st.acts=[...st.sugg,...st.base];deckIds=''}
+function sgAct(r){const d=r.data||{};const w=st.recap?.week;return{...d,id:'sg-'+r.id,sid:r.id,sg:true,by:(r.by||'').toLowerCase(),week:(w&&(r.created_at||'').slice(0,10)>=w)?w:'',created:r.created_at}}
 async function refresh(which){
   try{
+    if(!which||which==='suggestions'){try{st.sugg=(await loadTable('suggestions')).map(sgAct).sort((a,b)=>String(b.created).localeCompare(String(a.created)))}catch(e){st.sugg=[]}merge()}
     if(!which||which==='swipes'){const rows=await loadTable('swipes');const o={};rows.forEach(r=>{(o[r.email]=o[r.email]||{})[r.activity_id]=r.v});if(!saving)mine={...(o[st.me]||{})};delete o[st.me];st.swipes=o}
     if(!which||which==='plans'){const o={};(await loadTable('plans')).forEach(r=>o[r.activity_id]=r);st.plans=o}
     if(!which||which==='prefs'){const r=(await loadTable('prefs')).find(x=>x.id==='duo');st.prefs=r?{cats:r.cats}:null}
@@ -571,10 +646,10 @@ async function refresh(which){
 /* aperçus officiels : uniquement depuis la page propre à chaque sortie (champ page), récupérés une fois puis gardés en base */
 async function fetchPreviews(){
   const k='onsort-pv-'+today();let used=0;try{used=+localStorage.getItem(k)||0}catch(e){}
-  const todo=st.acts.filter(a=>live(a)&&okUrl(a.page)&&st.previews[a.id]?.page!==a.page);
+  const todo=st.acts.filter(a=>!a.sg&&live(a)&&okUrl(a.page)&&st.previews[a.id]?.page!==a.page);
   for(const a of todo){
-    if(used>=20)break;used++;try{localStorage.setItem(k,used)}catch(e){}
-    try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(a.page));if(r.status===429)break;const j=await r.json();const img=j?.data?.image?.url;
+    if(used>=40)break;used++;try{localStorage.setItem(k,used)}catch(e){}
+    try{let img=(await apercu(a.page))?.img;if(img===undefined){const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(a.page));if(r.status===429)break;const j=await r.json();img=j?.data?.image?.url}
       const ok=okUrl(img)?img:null;await st.db.from('previews').upsert({activity_id:a.id,page:a.page,img:ok,checked_at:new Date().toISOString()});st.previews[a.id]={img:ok,page:a.page};if(ok){st.imgCount[ok]=(st.imgCount[ok]||0)+1;deckIds='';render()}}catch(e){}
   }
 }
@@ -587,9 +662,9 @@ async function start(){
   const{data:mem}=await st.db.from('members').select('email');
   if(!mem||!mem.some(r=>r.email.toLowerCase()===st.me)){showAuth('L’adresse '+st.me+' n’est pas encore autorisée. Demande à Mathieu de l’ajouter.',true);await st.db.auth.signOut();return}
   $('#auth').hidden=true;
-  try{const [acts,recap]=await Promise.all([fetch('data/activities.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/recap.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);st.acts=acts;st.recap=recap}catch(e){toast('Liste des sorties indisponible')}
+  try{const [acts,recap]=await Promise.all([fetch('data/activities.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/recap.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);st.base=acts;st.recap=recap;merge()}catch(e){toast('Liste des sorties indisponible')}
   await refresh();st.loaded=true;clearTimeout(slow);render(true);
-  st.db.channel('duo').on('postgres_changes',{event:'*',schema:'public',table:'swipes'},()=>refresh('swipes')).on('postgres_changes',{event:'*',schema:'public',table:'plans'},()=>refresh('plans')).on('postgres_changes',{event:'*',schema:'public',table:'prefs'},()=>refresh('prefs')).on('postgres_changes',{event:'*',schema:'public',table:'previews'},()=>refresh('previews')).subscribe();
+  st.db.channel('duo').on('postgres_changes',{event:'*',schema:'public',table:'swipes'},()=>refresh('swipes')).on('postgres_changes',{event:'*',schema:'public',table:'plans'},()=>refresh('plans')).on('postgres_changes',{event:'*',schema:'public',table:'prefs'},()=>refresh('prefs')).on('postgres_changes',{event:'*',schema:'public',table:'previews'},()=>refresh('previews')).on('postgres_changes',{event:'*',schema:'public',table:'suggestions'},()=>refresh('suggestions')).subscribe();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   fetchPreviews();
 }
