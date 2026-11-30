@@ -57,6 +57,7 @@ create table if not exists public.prefs (
 );
 create table if not exists public.previews (
   activity_id text primary key,
+  page        text,
   img         text,
   checked_at  timestamptz not null default now()
 );
@@ -69,6 +70,8 @@ drop policy if exists "membres previews" on public.previews;
 create policy "membres plans"    on public.plans    for all to authenticated using (public.is_member()) with check (public.is_member());
 create policy "membres prefs"    on public.prefs    for all to authenticated using (public.is_member()) with check (public.is_member());
 create policy "membres previews" on public.previews for all to authenticated using (public.is_member()) with check (public.is_member());
+
+alter table public.previews add column if not exists page text;
 
 grant select on public.members to authenticated;
 grant select, insert, update, delete on public.swipes, public.plans, public.prefs, public.previews to authenticated;

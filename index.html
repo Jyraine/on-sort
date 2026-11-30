@@ -292,10 +292,11 @@ salon(r,u){const h=pick(r,[200,30,160,10,45]);let st='',bulbs='';
 autre(r,u){const h=Math.floor(r()*360);let s='';for(let i=0;i<14;i++)s+=`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*300).toFixed(0)}" r="${(1+r()*3).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`;return `<defs><linearGradient id="${u}a" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},70%,45%)"/><stop offset="1" stop-color="hsl(${(h+60)%360},70%,25%)"/></linearGradient></defs><rect width="400" height="300" fill="url(#${u}a)"/>${s}`}
 };
 const okAsset=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{4,200}$/.test(v);
-function media(a){const pv=st.previews[a.id];const im=pv&&okUrl(pv)?`<img class="ph" src="${esc(pv)}" width="400" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';const c=cat(a);return im+`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[c](rng(hsh(a.id)),'s'+(U++))}</svg>`}
+function pvImg(a){const pv=st.previews[a.id];if(!pv||!okUrl(pv.img)||!okUrl(a.page)||pv.page!==a.page)return '';if((st.imgCount[pv.img]||0)>1)return '';return pv.img}
+function media(a){const pv=pvImg(a);const im=pv?`<img class="ph" src="${esc(pv)}" width="400" height="300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:'';const c=cat(a);return im+`<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[c](rng(hsh(a.id)),'s'+(U++))}</svg>`}
 
 const cat=a=>CATS[a.cat]?a.cat:'autre';
-const st={acts:[],swipes:{},plans:{},recap:null,prefs:null,me:null,names:{},previews:{},db:null,canWrite:true,loaded:false,tab:'discover',allCat:'all',q:'',newOnly:false,history:[]};
+const st={acts:[],swipes:{},plans:{},recap:null,prefs:null,me:null,names:{},previews:{},imgCount:{},db:null,canWrite:true,loaded:false,tab:'discover',allCat:'all',q:'',newOnly:false,history:[]};
 let mine={},saving=false,dirty=false,drag=null,flying=false,deckIds='';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -359,7 +360,7 @@ function renderDeck(force){
   deck.innerHTML=s.map((a,i)=>cardHTML(a,i===0,i)).reverse().join('');
 }
 function row(a,right){const c=cat(a);return `<button class="row" data-act="open" data-id="${esc(a.id)}"><span class="thumb" style="--c:${CATS[c][1]}">${media(a)}${thumbDate(a)}</span><span class="rt"><b>${esc(a.t)}</b><small>${esc(where(a))}</small><small>${esc(when(a))}</small></span><span class="rs">${right??state(a)}${I.chev}</span></button>`}
-function thumbDate(a){if(st.previews[a.id])return '';const k=keyDate(a);if(!k||k.txt||k.k==='jusqu’au')return '';const D=P(k.d);return `<span class="td" aria-hidden="true"><b>${D.getDate()}</b><small>${esc(fMon.format(D))}</small></span>`}
+function thumbDate(a){if(pvImg(a))return '';const k=keyDate(a);if(!k||k.txt||k.k==='jusqu’au')return '';const D=P(k.d);return `<span class="td" aria-hidden="true"><b>${D.getDate()}</b><small>${esc(fMon.format(D))}</small></span>`}
 function duo(){const us=[st.me,...others()].filter(Boolean).slice(0,2);return `<span class="duo">${us.map(u=>`<span class="av">${esc(ini(u))}</span>`).join('')}</span>`}
 function state(a){if(isMatch(a.id))return duo();if(mine[a.id]===1)return `<span class="heart">${I.heart}</span>`;return ''}
 function renderAll(){
@@ -547,27 +548,25 @@ async function togglePref(k){if(!st.canWrite||!st.db)return toast('Lecture seule
 
 /* ----- données (Supabase) ----- */
 const CFG=window.ONSORT_CONFIG||{};
-const sameUrl={};
-function computeShared(){Object.keys(sameUrl).forEach(k=>delete sameUrl[k]);st.acts.forEach(a=>{if(okUrl(a.url))sameUrl[a.url]=(sameUrl[a.url]||0)+1})}
 async function loadTable(t){const{data,error}=await st.db.from(t).select('*');if(error)throw error;return data||[]}
 async function refresh(which){
   try{
     if(!which||which==='swipes'){const rows=await loadTable('swipes');const o={};rows.forEach(r=>{(o[r.email]=o[r.email]||{})[r.activity_id]=r.v});if(!saving)mine={...(o[st.me]||{})};delete o[st.me];st.swipes=o}
     if(!which||which==='plans'){const o={};(await loadTable('plans')).forEach(r=>o[r.activity_id]=r);st.plans=o}
     if(!which||which==='prefs'){const r=(await loadTable('prefs')).find(x=>x.id==='duo');st.prefs=r?{cats:r.cats}:null}
-    if(!which||which==='previews'){const o={};(await loadTable('previews')).forEach(r=>{if(r.img)o[r.activity_id]=r.img;else o['?'+r.activity_id]=1});st.previewsChecked=o;const p={};for(const k in o)if(k[0]!=='?')p[k]=o[k];st.previews=p;deckIds=''}
+    if(!which||which==='previews'){const p={},c={};(await loadTable('previews')).forEach(r=>{p[r.activity_id]={img:r.img,page:r.page};if(r.img)c[r.img]=(c[r.img]||0)+1});st.previews=p;st.imgCount=c;deckIds=''}
     if(!which){const m=await loadTable('members');m.forEach(r=>st.names[r.email.toLowerCase()]=r.name);st.memberIds=m.map(r=>r.email.toLowerCase())}
     render(which?false:true);
   }catch(e){toast('Données indisponibles : vérifie ta connexion')}
 }
-/* aperçus officiels : récupérés une fois par sortie, puis gardés dans la base */
+/* aperçus officiels : uniquement depuis la page propre à chaque sortie (champ page), récupérés une fois puis gardés en base */
 async function fetchPreviews(){
   const k='onsort-pv-'+today();let used=0;try{used=+localStorage.getItem(k)||0}catch(e){}
-  const todo=st.acts.filter(a=>live(a)&&okUrl(a.url)&&sameUrl[a.url]===1&&!st.previews[a.id]&&!st.previewsChecked?.['?'+a.id]);
+  const todo=st.acts.filter(a=>live(a)&&okUrl(a.page)&&st.previews[a.id]?.page!==a.page);
   for(const a of todo){
     if(used>=20)break;used++;try{localStorage.setItem(k,used)}catch(e){}
-    try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(a.url));if(r.status===429)break;const j=await r.json();const img=j?.data?.image?.url;
-      const ok=okUrl(img)?img:null;await st.db.from('previews').upsert({activity_id:a.id,img:ok,checked_at:new Date().toISOString()});if(ok){st.previews[a.id]=ok;deckIds='';render()}}catch(e){}
+    try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(a.page));if(r.status===429)break;const j=await r.json();const img=j?.data?.image?.url;
+      const ok=okUrl(img)?img:null;await st.db.from('previews').upsert({activity_id:a.id,page:a.page,img:ok,checked_at:new Date().toISOString()});st.previews[a.id]={img:ok,page:a.page};if(ok){st.imgCount[ok]=(st.imgCount[ok]||0)+1;deckIds='';render()}}catch(e){}
   }
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('img.ph')){const id=e.target.closest('[data-id]')?.dataset.id;e.target.remove()}},true);
@@ -580,7 +579,6 @@ async function start(){
   if(!mem||!mem.some(r=>r.email.toLowerCase()===st.me)){showAuth('L’adresse '+st.me+' n’est pas encore autorisée. Demande à Mathieu de l’ajouter.',true);await st.db.auth.signOut();return}
   $('#auth').hidden=true;
   try{const [acts,recap]=await Promise.all([fetch('data/activities.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/recap.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);st.acts=acts;st.recap=recap}catch(e){toast('Liste des sorties indisponible')}
-  computeShared();
   await refresh();st.loaded=true;clearTimeout(slow);render(true);
   st.db.channel('duo').on('postgres_changes',{event:'*',schema:'public',table:'swipes'},()=>refresh('swipes')).on('postgres_changes',{event:'*',schema:'public',table:'plans'},()=>refresh('plans')).on('postgres_changes',{event:'*',schema:'public',table:'prefs'},()=>refresh('prefs')).on('postgres_changes',{event:'*',schema:'public',table:'previews'},()=>refresh('previews')).subscribe();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

@@ -10,7 +10,7 @@ Tout est en HTML, CSS et JavaScript, sans outil de compilation. La page est serv
 | La liste des sorties | `data/activities.json`, mise à jour chaque lundi par la tâche planifiée de Claude |
 | Le récap de la semaine | `data/recap.json` |
 | Swipes, dates prévues, sorties faites, goûts communs | Supabase (tables `swipes`, `plans`, `prefs`) |
-| Images des sorties | l'aperçu officiel de la page de chaque sortie, récupéré une fois via Microlink puis gardé dans la table `previews` |
+| Images des sorties | l'aperçu officiel de la page propre à chaque sortie (champ `page` : fiche Allociné, page du théâtre ou du musée), récupéré une fois via Microlink puis gardé dans la table `previews` |
 | Qui peut se connecter | la table `members` de Supabase |
 
 ## Ajouter une personne
