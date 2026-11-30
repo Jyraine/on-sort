@@ -1,0 +1,38 @@
+name: Garder Supabase éveillé
+
+# Supabase met en pause un projet gratuit après environ 7 jours sans requête.
+# Ce workflow lit la base tous les 2 jours pour l'en empêcher.
+# Il lit l'adresse et la clé publique dans config.js : aucun secret à configurer.
+# Si la base ne répond pas (projet déjà en pause), le workflow échoue et GitHub t'envoie un e-mail.
+
+on:
+  schedule:
+    - cron: "23 6 */2 * *"   # tous les 2 jours vers 7 h (heure de Paris)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire la base
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' config.js | head -1)
+          KEY=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' config.js | head -1)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::error::Adresse ou clé Supabase introuvable dans config.js"; exit 1; fi
+          code=$(curl -s -m 30 -o reponse.txt -w '%{http_code}' "$URL/rest/v1/heartbeat?select=id&limit=1" -H "apikey: $KEY")
+          echo "Réponse de Supabase : $code"
+          if [ "$code" != "200" ]; then
+            cat reponse.txt; echo
+            echo "::error::Supabase ne répond pas ($code). Le projet est peut-être en pause : ouvre le tableau de bord Supabase et clique sur « Resume project »."
+            exit 1
+          fi
+      - name: Garder ce workflow actif
+        # GitHub désactive les tâches planifiées d'un dépôt public sans activité depuis 60 jours.
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-reveil.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
