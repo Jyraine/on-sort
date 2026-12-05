@@ -199,6 +199,8 @@ details.grp summary::-webkit-details-marker{display:none}
 .auth .msg{min-height:22px;font-size:15px;color:var(--ink)}
 .auth .msg.err{color:#FF3B30}
 .auth .btn{margin:0}
+.auth form[hidden]{display:none}
+.alink{justify-self:center;color:var(--blue);font-size:15px;font-weight:500;padding:6px 10px}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-height:520px) and (orientation:landscape){.card{flex-direction:row;transform:scale(calc(1 - var(--d)*.03))}.poster{flex:1.4}.stub{width:44%;grid-template-columns:1fr;gap:8px;border-top:0;border-left:2px dashed var(--sep);align-content:center;justify-items:start}.stub::before{left:-12px;top:-11px}.stub::after{left:-12px;right:auto;top:auto;bottom:-11px}.si{border-left:0;padding-left:0}.sd{justify-items:start;text-align:left;grid-auto-flow:column;align-items:baseline;gap:6px}.sd b{font-size:30px!important}}
@@ -255,7 +257,7 @@ html,body{height:calc(100% + var(--gap))}
 </div></nav>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="match" id="match" role="dialog" aria-modal="true" aria-label="C’est un match" hidden></div>
-<div class="auth" id="auth" hidden><form id="authForm" novalidate><h1>On sort ?</h1><p>Vos sorties à deux en Île-de-France. Connecte-toi avec ton adresse e-mail.</p><input id="aEmail" name="email" type="email" autocomplete="username" inputmode="email" placeholder="Adresse e-mail" required aria-label="Adresse e-mail"><input id="aPass" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" required aria-label="Mot de passe"><button class="btn pri" type="submit" id="aLogin">Se connecter</button><button class="btn sec" type="button" id="aSignup">Créer mon compte</button><div class="msg" id="aMsg" role="status" aria-live="polite"></div></form></div>
+<div class="auth" id="auth" hidden><form id="authForm" novalidate><h1>On sort ?</h1><p>Vos sorties à deux en Île-de-France. Connecte-toi avec ton adresse e-mail.</p><input id="aEmail" name="email" type="email" autocomplete="username" inputmode="email" placeholder="Adresse e-mail" required aria-label="Adresse e-mail"><input id="aPass" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" required aria-label="Mot de passe"><button class="btn pri" type="submit" id="aLogin">Se connecter</button><button class="btn sec" type="button" id="aSignup">Créer mon compte</button><button class="alink" type="button" id="aForgot">Mot de passe oublié ?</button><div class="msg" id="aMsg" role="status" aria-live="polite"></div></form><form id="newPassForm" hidden novalidate><h1>Nouveau mot de passe</h1><p>Choisis un nouveau mot de passe pour ton compte.</p><input id="aNew" name="new-password" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" minlength="8" required aria-label="Nouveau mot de passe"><button class="btn pri" type="submit">Enregistrer le mot de passe</button><div class="msg" id="aMsg2" role="status" aria-live="polite"></div></form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -690,10 +692,21 @@ $('#aSignup').addEventListener('click',async()=>{const email=$('#aEmail').value.
   const{data,error}=await st.db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error)return showAuth(/registered|exists/i.test(error.message)?'Ce compte existe déjà : clique sur « Se connecter ».':'Création impossible : '+error.message,true);
   if(data.session)return start();showAuth('Compte créé. Ouvre le lien reçu par e-mail pour confirmer ton adresse, puis reviens te connecter ici.')});
+$('#aForgot').addEventListener('click',async()=>{const email=$('#aEmail').value.trim();if(!email)return showAuth('Saisis ton adresse e-mail, puis touche « Mot de passe oublié ? ».',true);showAuth('Envoi du lien…');
+  const{error}=await st.db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)return showAuth(/rate|seconds/i.test(error.message)?'Un lien a déjà été envoyé il y a peu. Réessaie dans une minute.':'Envoi impossible : '+error.message,true);
+  showAuth('Lien envoyé à '+email+'. Ouvre-le depuis ce téléphone pour choisir un nouveau mot de passe (pense à regarder les spams).')});
+function showNewPass(){$('#auth').hidden=false;$('#authForm').hidden=true;$('#newPassForm').hidden=false;setTimeout(()=>$('#aNew').focus(),100)}
+$('#newPassForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#aMsg2'),pw=$('#aNew').value;m.classList.remove('err');
+  if(pw.length<8){m.textContent='8 caractères minimum.';m.classList.add('err');return}
+  m.textContent='Enregistrement…';const{error}=await st.db.auth.updateUser({password:pw});
+  if(error){m.textContent=/different|same/i.test(error.message)?'Choisis un mot de passe différent de l’ancien.':'Pas enregistré : '+error.message;m.classList.add('err');return}
+  recovering=false;history.replaceState(null,'',location.pathname);$('#newPassForm').hidden=true;$('#authForm').hidden=false;toast('Mot de passe enregistré');start()});
+let recovering=/type=recovery/.test(location.hash);
 render(true);fromHash();
 const slow=setTimeout(()=>{if(!st.loaded){st.slow=true;render(true)}},10000);
 if(!window.supabase||!CFG.supabaseUrl){st.nodb=true;render(true)}
-else{st.db=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});start()}
+else{st.db=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});st.db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;showNewPass()}});if(recovering)showNewPass();else start()}
 }
 </script>
 </body>
